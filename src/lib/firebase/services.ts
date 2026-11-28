@@ -53,7 +53,7 @@ export interface RemoteHybridRules {
 
 export const DEFAULT_REMOTE_RULES: RemoteHybridRules = {
   defaultInferenceMode: "prefer_on_device",
-  cloudFallbackModel: "gemini-3.8-flash-lite",
+  cloudFallbackModel: "gemini-3.5-flash-lite",
   maxWordsPerPanel: 42,
   enableSfxStripper: true,
   narrationSystemPrompt:

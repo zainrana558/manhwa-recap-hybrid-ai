@@ -253,13 +253,12 @@ export async function warmupOnDeviceModel(
 }
 
 const CLOUD_MODEL_CASCADE = [
-  "gemini-3.8-flash-lite",
+  "gemini-3.5-flash-lite",
   "gemini-3.8-flash",
-  "gemini-2.5-flash-lite",
 ];
 
 function getModelCascade(preferred?: string): string[] {
-  const first = preferred || "gemini-3.8-flash-lite";
+  const first = preferred || "gemini-3.5-flash-lite";
   return [first, ...CLOUD_MODEL_CASCADE.filter((m) => m !== first)];
 }
 
@@ -272,7 +271,7 @@ function buildHybridParams(
   return {
     mode: MODE_MAP[effectiveMode],
     inCloudParams: {
-      model: overrideCloudModel || rules.cloudFallbackModel || "gemini-3.8-flash-lite",
+      model: overrideCloudModel || rules.cloudFallbackModel || "gemini-3.5-flash-lite",
       systemInstruction: rules.narrationSystemPrompt,
       generationConfig: {
         temperature: 0.45,

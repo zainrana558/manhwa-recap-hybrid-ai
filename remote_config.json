@@ -9,7 +9,7 @@
     },
     "cloud_fallback_model": {
       "defaultValue": {
-        "value": "gemini-3.8-flash-lite"
+        "value": "gemini-3.5-flash-lite"
       },
       "description": "Cloud Gemini model used when on-device Gemini Nano 4 falls back or runs multimodal vision.",
       "valueType": "STRING"
