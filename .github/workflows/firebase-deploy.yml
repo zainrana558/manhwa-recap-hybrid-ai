@@ -38,17 +38,19 @@ jobs:
           bunx prisma generate
           node scripts/build-firebase-hosting.mjs
 
-      - name: Authenticate via Google Cloud Service Account (Method 1 ADC)
-        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
-        shell: bash
+      - name: Authenticate & Deploy via Google Cloud Service Account (Method 1 ADC)
+        env:
+          FIREBASE_SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
         run: |
-          echo "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}" > "$RUNNER_TEMP/service-account-key.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/service-account-key.json" >> "$GITHUB_ENV"
-
-      - name: Deploy Firestore Rules, Remote Config & Hosting (.web.app)
-        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' && secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID != '' }}
-        run: |
+          if [ -z "$FIREBASE_SA_JSON" ] || [ -z "$FIREBASE_PROJECT_ID" ]; then
+            echo "Skipping deploy: FIREBASE_SERVICE_ACCOUNT or NEXT_PUBLIC_FIREBASE_PROJECT_ID secret not set."
+            exit 0
+          fi
+          SA_FILE="$RUNNER_TEMP/service-account-key.json"
+          printf '%s' "$FIREBASE_SA_JSON" > "$SA_FILE"
+          export GOOGLE_APPLICATION_CREDENTIALS="$SA_FILE"
           npx -y firebase-tools@latest deploy \
             --only firestore,remoteconfig,hosting \
-            --project "${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}" \
+            --project "$FIREBASE_PROJECT_ID" \
             --non-interactive
