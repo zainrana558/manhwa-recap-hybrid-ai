@@ -265,6 +265,10 @@ function buildHybridParams(
       generationConfig: {
         temperature: 0.45,
         maxOutputTokens: 380,
+        // Disable hidden thinking tokens so comic panel cleanup & narration stream in ~1-2s
+        thinkingConfig: {
+          thinkingBudget: 0,
+        },
         ...extraGenerationConfig,
       },
     },
@@ -284,6 +288,29 @@ function buildHybridParams(
       },
     },
   };
+}
+
+async function withTransientRetry<T>(fn: () => Promise<T>, maxAttempts = 3): Promise<T> {
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const isTransient =
+        msg.includes("[500") ||
+        msg.includes("[503") ||
+        msg.includes("[429") ||
+        msg.toLowerCase().includes("high demand") ||
+        msg.toLowerCase().includes("timeout");
+      if (!isTransient || attempt === maxAttempts) {
+        throw err;
+      }
+      await new Promise((r) => setTimeout(r, 900 * attempt));
+    }
+  }
+  throw lastErr;
 }
 
 /**
@@ -321,25 +348,26 @@ export async function executeHybridPrompt(params: {
     const useStreaming = params.stream !== false && !params.extraGenerationConfig?.responseSchema;
 
     if (useStreaming) {
-      const streamRes = params.inlineImageDataUrl
-        ? await model.generateContentStream([
-            params.prompt,
-            dataUrlToInlinePart(params.inlineImageDataUrl),
-          ])
-        : await model.generateContentStream(params.prompt);
+      const { text, finalResp } = await withTransientRetry(async () => {
+        const streamRes = params.inlineImageDataUrl
+          ? await model.generateContentStream([
+              params.prompt,
+              dataUrlToInlinePart(params.inlineImageDataUrl),
+            ])
+          : await model.generateContentStream(params.prompt);
 
-      let accumulated = "";
-      for await (const chunk of streamRes.stream) {
-        const piece = chunk.text();
-        if (piece) {
-          if (!ttftMs) ttftMs = Math.round(performance.now() - t0);
-          accumulated += piece;
-          params.onStreamChunk?.(accumulated);
+        let accumulated = "";
+        for await (const chunk of streamRes.stream) {
+          const piece = chunk.text();
+          if (piece) {
+            if (!ttftMs) ttftMs = Math.round(performance.now() - t0);
+            accumulated += piece;
+            params.onStreamChunk?.(accumulated);
+          }
         }
-      }
-
-      const finalResp = await streamRes.response;
-      const text = (accumulated || finalResp.text()).trim();
+        const resp = await streamRes.response;
+        return { text: (accumulated || resp.text()).trim(), finalResp: resp };
+      });
       const latencyMs = Math.max(1, Math.round(performance.now() - t0));
       if (!ttftMs) ttftMs = latencyMs;
 
@@ -372,12 +400,14 @@ export async function executeHybridPrompt(params: {
     }
 
     // Non-streaming path (used for Schema JSON structured output or when stream=false)
-    const result = params.inlineImageDataUrl
-      ? await model.generateContent([
-          params.prompt,
-          dataUrlToInlinePart(params.inlineImageDataUrl),
-        ])
-      : await model.generateContent(params.prompt);
+    const result = await withTransientRetry(() =>
+      params.inlineImageDataUrl
+        ? model.generateContent([
+            params.prompt,
+            dataUrlToInlinePart(params.inlineImageDataUrl),
+          ])
+        : model.generateContent(params.prompt)
+    );
 
     const text = result.response.text().trim();
     const latencyMs = Math.max(1, Math.round(performance.now() - t0));

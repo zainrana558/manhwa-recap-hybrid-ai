@@ -1217,9 +1217,18 @@ export function HybridAiStudio({
           <div className="rounded-2xl border border-white/10 bg-card/90 p-5 space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
               <div className="lg:col-span-4 space-y-1.5">
-                <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-                  1. Original Apache-2.0 Strip or Smart Auto-Slicer Upload
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                    1. Legal CC-BY 4.0 Webcomics or Upload
+                  </label>
+                  <a
+                    href="/demo-webtoons/ep03_p01.jpg"
+                    download="pepper-carrot-ep03-page1-cc-by-4.0.jpg"
+                    className="text-[10px] font-mono text-[#F5D27A] hover:underline"
+                  >
+                    Download Sample JPG ↓
+                  </a>
+                </div>
                 <div className="flex gap-2">
                   <select
                     value={selectedStripId}

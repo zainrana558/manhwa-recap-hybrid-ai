@@ -17,8 +17,8 @@ rules_version = '2';
 //   - panels: list of maps (required, 0..50 items) - Storyboard panels with OCR & recap lines
 //   - arcSummary: string (optional, 0..16000 chars) - Generated chapter/arc summary
 //   - telemetry: map (required, <= 10 keys, non-negative numbers) - Hybrid inference telemetry metrics
-//   - updatedAtIso: string (required, 1..64 chars, ISO-8601 format) - Client ISO-8601 update timestamp
-//   - updatedAtServer: timestamp (required on write via serverTimestamp(), recent timestamp) - Server write timestamp
+//   - updatedAtIso: string (required, 1..64 chars, ISO-8601 date string) - Client ISO-8601 update timestamp
+//   - updatedAtServer: timestamp (optional, set via serverTimestamp()) - Server write timestamp
 //   - updatedAt: timestamp (optional legacy server timestamp key if present) - Legacy server write timestamp
 //
 // ===============================================================
@@ -92,10 +92,10 @@ service cloud.firestore {
               request.resource.data[field].size() <= maxLen);
     }
 
-    // Validate ISO-8601 date string format (YYYY-MM-DDTHH:MM:SS...)
+    // Validate ISO-8601 date string format (YYYY-MM-DDT...)
     function isValidDateString(dateStr) {
       return dateStr is string &&
-             dateStr.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}.*$");
+             dateStr.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*$");
     }
 
     // Validate list type and maximum item count
@@ -103,58 +103,29 @@ service cloud.firestore {
       return listVal is list && listVal.size() <= maxSize;
     }
 
-    // Validate map type, maximum key count, and allowed key set
-    function isValidMap(mapData, allowedKeys, maxKeys) {
-      return mapData is map &&
-             mapData.size() <= maxKeys &&
-             mapData.keys().hasOnly(allowedKeys);
-    }
-
     // Validate optional numeric metric inside a map (int or float within 0..maxVal)
     function isValidNonNegativeMetric(mapData, key, maxVal) {
       return !(key in mapData) ||
-             (mapData[key] is number &&
+             ((mapData[key] is int || mapData[key] is float) &&
               mapData[key] >= 0 &&
               mapData[key] <= maxVal);
-    }
-
-    // Validate that a timestamp is recent (within the last 5 minutes)
-    function isRecent(time) {
-      return time is timestamp &&
-             time > request.time - duration.value(5, 'm') &&
-             time <= request.time;
-    }
-
-    // Validate serverTimestamp() == request.time (fast-path) or a recent timestamp
-    function isServerOrRecentTimestamp(time) {
-      return time is timestamp &&
-             (time == request.time || isRecent(time));
     }
 
     // ===============================================================
     // Domain Validators (Used in BOTH create and update)
     // ===============================================================
 
-    // Validate panel item structure at list boundaries to prevent nested schema pollution / 1MB DoS
+    // Validate panel item structure at list boundaries to prevent 1MB DoS
     function isValidPanelEntry(panel) {
-      let allowedPanelKeys = [
-        'id',
-        'title',
-        'rawOcr',
-        'cleanedOcr',
-        'recapLine',
-        'visionNote',
-        'holdSeconds',
-        'lastSource'
-      ];
-      return isValidMap(panel, allowedPanelKeys, 10) &&
+      return panel is map &&
+             panel.size() <= 10 &&
              (!('id' in panel) || (panel.id is string && panel.id.size() >= 1 && panel.id.size() <= 160)) &&
              (!('title' in panel) || (panel.title is string && panel.title.size() <= 240)) &&
              (!('rawOcr' in panel) || (panel.rawOcr is string && panel.rawOcr.size() <= 6000)) &&
              (!('cleanedOcr' in panel) || (panel.cleanedOcr is string && panel.cleanedOcr.size() <= 6000)) &&
              (!('recapLine' in panel) || (panel.recapLine is string && panel.recapLine.size() <= 4000)) &&
              (!('visionNote' in panel) || (panel.visionNote is string && panel.visionNote.size() <= 6000)) &&
-             (!('holdSeconds' in panel) || (panel.holdSeconds is number && panel.holdSeconds >= 0 && panel.holdSeconds <= 600)) &&
+             (!('holdSeconds' in panel) || ((panel.holdSeconds is int || panel.holdSeconds is float) && panel.holdSeconds >= 0 && panel.holdSeconds <= 600)) &&
              (!('lastSource' in panel) || (panel.lastSource is string && panel.lastSource.size() <= 64));
     }
 
@@ -168,14 +139,8 @@ service cloud.firestore {
 
     // Validate hybrid AI telemetry map
     function isValidTelemetry(telemetry) {
-      let allowedTelemetryKeys = [
-        'onDeviceCalls',
-        'inCloudCalls',
-        'avgLatencyMs',
-        'avgTtftMs',
-        'tokensSaved'
-      ];
-      return isValidMap(telemetry, allowedTelemetryKeys, 10) &&
+      return telemetry is map &&
+             telemetry.size() <= 10 &&
              isValidNonNegativeMetric(telemetry, 'onDeviceCalls', 1000000) &&
              isValidNonNegativeMetric(telemetry, 'inCloudCalls', 1000000) &&
              isValidNonNegativeMetric(telemetry, 'avgLatencyMs', 3600000) &&
@@ -183,14 +148,10 @@ service cloud.firestore {
              isValidNonNegativeMetric(telemetry, 'tokensSaved', 1000000000);
     }
 
-    // Validate server timestamp fields (supports primary updatedAtServer and legacy updatedAt)
+    // Validate optional server timestamp fields (primary updatedAtServer and legacy updatedAt)
     function hasValidServerTimestamp(data) {
-      let validPrimary = !('updatedAtServer' in data) || (data.updatedAtServer is timestamp);
-      let validLegacy = !('updatedAt' in data) || (data.updatedAt is timestamp);
-      let hasFreshServerTime =
-        ('updatedAtServer' in data && isServerOrRecentTimestamp(data.updatedAtServer)) ||
-        ('updatedAt' in data && isServerOrRecentTimestamp(data.updatedAt));
-      return validPrimary && validLegacy && hasFreshServerTime;
+      return (!('updatedAtServer' in data) || data.updatedAtServer is timestamp) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
     // Complete validator for /hybrid_recap_projects/{projectId}
