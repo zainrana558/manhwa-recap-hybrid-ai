@@ -252,19 +252,31 @@ export async function warmupOnDeviceModel(
   };
 }
 
+const CLOUD_MODEL_CASCADE = [
+  "gemini-3.8-flash-lite",
+  "gemini-3.8-flash",
+  "gemini-2.5-flash-lite",
+];
+
+function getModelCascade(preferred?: string): string[] {
+  const first = preferred || "gemini-3.8-flash-lite";
+  return [first, ...CLOUD_MODEL_CASCADE.filter((m) => m !== first)];
+}
+
 function buildHybridParams(
   effectiveMode: HybridModeKey,
   rules: RemoteHybridRules,
-  extraGenerationConfig?: Record<string, unknown>
+  extraGenerationConfig?: Record<string, unknown>,
+  overrideCloudModel?: string
 ): HybridParams {
   return {
     mode: MODE_MAP[effectiveMode],
     inCloudParams: {
-      model: rules.cloudFallbackModel || "gemini-3.8-flash",
+      model: overrideCloudModel || rules.cloudFallbackModel || "gemini-3.8-flash-lite",
       systemInstruction: rules.narrationSystemPrompt,
       generationConfig: {
         temperature: 0.45,
-        maxOutputTokens: 380,
+        maxOutputTokens: 420,
         // Disable hidden thinking tokens so comic panel cleanup & narration stream in ~1-2s
         thinkingConfig: {
           thinkingBudget: 0,
@@ -290,24 +302,35 @@ function buildHybridParams(
   };
 }
 
-async function withTransientRetry<T>(fn: () => Promise<T>, maxAttempts = 3): Promise<T> {
+function isFailoverError(err: unknown): boolean {
+  const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+  return (
+    msg.includes("[500") ||
+    msg.includes("[503") ||
+    msg.includes("[429") ||
+    msg.includes("[404") ||
+    msg.includes("high demand") ||
+    msg.includes("quota") ||
+    msg.includes("no longer available") ||
+    msg.includes("timeout")
+  );
+}
+
+async function withModelCascade<T>(
+  preferredModel: string | undefined,
+  fn: (cloudModel: string) => Promise<T>
+): Promise<T> {
+  const models = getModelCascade(preferredModel);
   let lastErr: unknown;
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+  for (let i = 0; i < models.length; i++) {
     try {
-      return await fn();
+      return await fn(models[i]);
     } catch (err) {
       lastErr = err;
-      const msg = err instanceof Error ? err.message : String(err);
-      const isTransient =
-        msg.includes("[500") ||
-        msg.includes("[503") ||
-        msg.includes("[429") ||
-        msg.toLowerCase().includes("high demand") ||
-        msg.toLowerCase().includes("timeout");
-      if (!isTransient || attempt === maxAttempts) {
+      if (!isFailoverError(err) || i === models.length - 1) {
         throw err;
       }
-      await new Promise((r) => setTimeout(r, 900 * attempt));
+      await new Promise((r) => setTimeout(r, 450));
     }
   }
   throw lastErr;
@@ -338,36 +361,39 @@ export async function executeHybridPrompt(params: {
     : params.mode;
 
   if (bundle) {
-    const hybridParams = buildHybridParams(
-      effectiveMode,
-      rules,
-      params.extraGenerationConfig
-    );
-    const model = getGenerativeModel(bundle.ai, hybridParams);
-
     const useStreaming = params.stream !== false && !params.extraGenerationConfig?.responseSchema;
 
     if (useStreaming) {
-      const { text, finalResp } = await withTransientRetry(async () => {
-        const streamRes = params.inlineImageDataUrl
-          ? await model.generateContentStream([
-              params.prompt,
-              dataUrlToInlinePart(params.inlineImageDataUrl),
-            ])
-          : await model.generateContentStream(params.prompt);
+      const { text, finalResp } = await withModelCascade(
+        rules.cloudFallbackModel,
+        async (cloudModel) => {
+          const hybridParams = buildHybridParams(
+            effectiveMode,
+            rules,
+            params.extraGenerationConfig,
+            cloudModel
+          );
+          const model = getGenerativeModel(bundle.ai, hybridParams);
+          const streamRes = params.inlineImageDataUrl
+            ? await model.generateContentStream([
+                params.prompt,
+                dataUrlToInlinePart(params.inlineImageDataUrl),
+              ])
+            : await model.generateContentStream(params.prompt);
 
-        let accumulated = "";
-        for await (const chunk of streamRes.stream) {
-          const piece = chunk.text();
-          if (piece) {
-            if (!ttftMs) ttftMs = Math.round(performance.now() - t0);
-            accumulated += piece;
-            params.onStreamChunk?.(accumulated);
+          let accumulated = "";
+          for await (const chunk of streamRes.stream) {
+            const piece = chunk.text();
+            if (piece) {
+              if (!ttftMs) ttftMs = Math.round(performance.now() - t0);
+              accumulated += piece;
+              params.onStreamChunk?.(accumulated);
+            }
           }
+          const resp = await streamRes.response;
+          return { text: (accumulated || resp.text()).trim(), finalResp: resp };
         }
-        const resp = await streamRes.response;
-        return { text: (accumulated || resp.text()).trim(), finalResp: resp };
-      });
+      );
       const latencyMs = Math.max(1, Math.round(performance.now() - t0));
       if (!ttftMs) ttftMs = latencyMs;
 
@@ -400,13 +426,23 @@ export async function executeHybridPrompt(params: {
     }
 
     // Non-streaming path (used for Schema JSON structured output or when stream=false)
-    const result = await withTransientRetry(() =>
-      params.inlineImageDataUrl
-        ? model.generateContent([
-            params.prompt,
-            dataUrlToInlinePart(params.inlineImageDataUrl),
-          ])
-        : model.generateContent(params.prompt)
+    const result = await withModelCascade(
+      rules.cloudFallbackModel,
+      async (cloudModel) => {
+        const hybridParams = buildHybridParams(
+          effectiveMode,
+          rules,
+          params.extraGenerationConfig,
+          cloudModel
+        );
+        const model = getGenerativeModel(bundle.ai, hybridParams);
+        return params.inlineImageDataUrl
+          ? model.generateContent([
+              params.prompt,
+              dataUrlToInlinePart(params.inlineImageDataUrl),
+            ])
+          : model.generateContent(params.prompt);
+      }
     );
 
     const text = result.response.text().trim();
@@ -546,6 +582,109 @@ function dataUrlToInlinePart(dataUrl: string): InlineDataPart {
       mimeType: match[1],
       data: match[2],
     },
+  };
+}
+
+export async function processPanelUnifiedHybrid(params: {
+  panelTitle: string;
+  rawOcr: string;
+  visualCue: string;
+  tone: NarrationTone;
+  language?: TargetLanguage;
+  mode: HybridModeKey;
+  rules?: RemoteHybridRules;
+}): Promise<{
+  cleanedDialogue: string;
+  narrationLine: string;
+  directorPlan: PanelDirectorPlan;
+  trace: HybridCallTrace;
+}> {
+  const maxWords = params.rules?.maxWordsPerPanel || 42;
+  const targetLang = params.language || "English";
+  const toneGuide: Record<NarrationTone, string> = {
+    dramatic: "tense, cinematic 3rd-person comic recap narrator",
+    concise: "crisp 1-sentence story beat summary",
+    first_person: "immersive 1st-person protagonist inner monologue",
+    accessibility: "rich Audio-Description for blind/low-vision comic readers",
+  };
+
+  const unifiedSchema = Schema.object({
+    properties: {
+      cleanedDialogue: Schema.string({
+        description: "Clean English dialogue with SFX/watermarks removed and OCR typos fixed.",
+      }),
+      narrationLine: Schema.string({
+        description: `Spoken narration line (${maxWords} words max) in ${targetLang}.`,
+      }),
+      cameraMove: Schema.enumString({
+        enum: [
+          "ken-burns-zoom-in",
+          "pan-top-to-bottom",
+          "dramatic-shake",
+          "slow-pull-back",
+          "static-focus",
+        ],
+      }),
+      emotionTag: Schema.enumString({
+        enum: ["tension", "shock", "triumph", "mystery", "sorrow", "calm"],
+      }),
+      bgmMood: Schema.enumString({
+        enum: ["orchestral-pulse", "cyber-synth", "dark-ambient", "heroic-strings"],
+      }),
+      voicePace: Schema.number({
+        description: "Speech rate between 0.88 and 1.16",
+      }),
+      sfxCue: Schema.string({
+        description: "2-4 word sound cue",
+      }),
+    },
+  });
+
+  const prompt = [
+    `Process this comic panel in ONE JSON object:`,
+    `1) cleanedDialogue: strip SFX (KRAAK, WHOOSH, watermarks) and repair OCR typos (0->O, 1->I, 3->E, 4->A, 5->S).`,
+    `2) narrationLine: write a ${toneGuide[params.tone]} line (${maxWords} words max) in ${targetLang}.`,
+    `3) cameraMove, emotionTag, bgmMood, voicePace (0.88-1.16), sfxCue for cinema playback.`,
+    `Panel: ${params.panelTitle} — ${params.visualCue}`,
+    `Raw OCR: """${params.rawOcr}"""`,
+  ].join("\n");
+
+  const res = await executeHybridPrompt({
+    taskName: `Unified Panel AI (${params.tone} · ${targetLang})`,
+    prompt,
+    mode: params.mode,
+    rules: params.rules,
+    stream: false,
+    extraGenerationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: unifiedSchema,
+    },
+  });
+
+  const plan = safeParseDirectorJson(res.text);
+  let cleanedDialogue = params.rawOcr;
+  let narrationLine = res.text;
+  try {
+    const cleaned = res.text.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    const obj = JSON.parse(start >= 0 && end > start ? cleaned.slice(start, end + 1) : cleaned);
+    if (typeof obj.cleanedDialogue === "string" && obj.cleanedDialogue.trim()) {
+      cleanedDialogue = obj.cleanedDialogue.trim();
+    }
+    if (typeof obj.narrationLine === "string" && obj.narrationLine.trim()) {
+      narrationLine = obj.narrationLine.trim();
+    }
+  } catch {
+    // If local Nano returned plain text instead of JSON, use it gracefully as narration
+    narrationLine = res.text;
+  }
+
+  return {
+    cleanedDialogue,
+    narrationLine,
+    directorPlan: plan,
+    trace: res.trace,
   };
 }
 
