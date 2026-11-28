@@ -35,7 +35,7 @@ import {
   setDoc,
   getDocs,
   query,
-  orderBy,
+  where,
   limit,
   serverTimestamp,
   type Firestore,
@@ -105,34 +105,33 @@ export function getFirebaseBundle(forceReinit = false): FirebaseBundle | null {
 
   try {
     if (settings.useAppCheckDebugToken) {
-      window.FIREBASE_APPCHECK_DEBUG_TOKEN =
+      (self as unknown as Window).FIREBASE_APPCHECK_DEBUG_TOKEN =
         settings.appCheckDebugToken && settings.appCheckDebugToken.trim().length > 0
           ? settings.appCheckDebugToken.trim()
           : true;
     }
 
-    if (settings.recaptchaEnterpriseSiteKey?.trim()) {
+    const siteKey =
+      settings.recaptchaEnterpriseSiteKey?.trim() ||
+      "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
+
+    if (settings.recaptchaEnterpriseSiteKey?.trim() || settings.useAppCheckDebugToken) {
       appCheck = initializeAppCheck(app, {
-        provider: new ReCaptchaEnterpriseProvider(
-          settings.recaptchaEnterpriseSiteKey.trim()
-        ),
+        provider: new ReCaptchaEnterpriseProvider(siteKey),
         isTokenAutoRefreshEnabled: true,
       });
       appCheckMode = settings.useAppCheckDebugToken
         ? "debug_token"
         : "recaptcha_enterprise";
     } else {
-      // Debug-token / development fallback provider when reCAPTCHA Enterprise key is omitted
-      window.FIREBASE_APPCHECK_DEBUG_TOKEN =
-        settings.appCheckDebugToken?.trim() || true;
       appCheck = initializeAppCheck(app, {
         provider: new CustomProvider({
           getToken: async () => ({
-            token: String(window.FIREBASE_APPCHECK_DEBUG_TOKEN || "debug-token"),
+            token: "unconfigured-appcheck",
             expireTimeMillis: Date.now() + 60 * 60 * 1000,
           }),
         }),
-        isTokenAutoRefreshEnabled: true,
+        isTokenAutoRefreshEnabled: false,
       });
       appCheckMode = "debug_token";
     }
@@ -288,13 +287,45 @@ export async function saveProjectToFirestore(
   }
 
   const user = await ensureAnonymousOrCurrentUser().catch(() => null);
+  if (!user?.uid) {
+    if (typeof window !== "undefined") {
+      const existing = loadLocalFallbackProjects().filter((p) => p.id !== project.id);
+      window.localStorage.setItem(
+        "manhwa_hybrid_saved_projects_v1",
+        JSON.stringify([project, ...existing].slice(0, 20))
+      );
+    }
+    return { savedTo: "local_fallback", docId: project.id };
+  }
+
+  const sanitizedPanels = project.panels.map((p) => {
+    const item: Record<string, string | number> = {
+      id: p.id,
+      title: p.title,
+      rawOcr: p.rawOcr || "",
+      cleanedOcr: p.cleanedOcr || "",
+      recapLine: p.recapLine || "",
+      holdSeconds: Number(p.holdSeconds) || 3.2,
+    };
+    if (p.visionNote) item.visionNote = p.visionNote;
+    if (p.lastSource) item.lastSource = p.lastSource;
+    return item;
+  });
+
   const ref = doc(collection(bundle.db, "hybrid_recap_projects"), project.id);
   await setDoc(
     ref,
     {
-      ...project,
-      uid: user?.uid || "anonymous",
-      updatedAt: serverTimestamp(),
+      id: project.id,
+      uid: user.uid,
+      title: project.title,
+      narrationStyle: project.narrationStyle,
+      inferenceMode: project.inferenceMode,
+      panels: sanitizedPanels,
+      arcSummary: project.arcSummary || "",
+      telemetry: project.telemetry,
+      updatedAtIso: project.updatedAtIso,
+      updatedAtServer: serverTimestamp(),
     },
     { merge: true }
   );
@@ -315,16 +346,20 @@ export async function listSavedProjects(): Promise<SavedHybridProject[]> {
   const bundle = getFirebaseBundle();
   if (!bundle) return loadLocalFallbackProjects();
   try {
+    const user = await ensureAnonymousOrCurrentUser().catch(() => null);
+    if (!user?.uid) return loadLocalFallbackProjects();
+
     const q = query(
       collection(bundle.db, "hybrid_recap_projects"),
-      orderBy("updatedAtIso", "desc"),
-      limit(12)
+      where("uid", "==", user.uid),
+      limit(15)
     );
     const snap = await getDocs(q);
     const out: SavedHybridProject[] = [];
     snap.forEach((d) => {
       out.push(d.data() as SavedHybridProject);
     });
+    out.sort((a, b) => (b.updatedAtIso || "").localeCompare(a.updatedAtIso || ""));
     return out.length > 0 ? out : loadLocalFallbackProjects();
   } catch {
     return loadLocalFallbackProjects();

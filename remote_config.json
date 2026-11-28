@@ -1,0 +1,40 @@
+{
+  "parameters": {
+    "default_inference_mode": {
+      "defaultValue": {
+        "value": "prefer_on_device"
+      },
+      "description": "Default Firebase AI Logic hybrid routing mode (prefer_on_device | only_on_device | prefer_in_cloud | only_in_cloud).",
+      "valueType": "STRING"
+    },
+    "cloud_fallback_model": {
+      "defaultValue": {
+        "value": "gemini-2.5-flash"
+      },
+      "description": "Cloud Gemini model used when on-device Gemini Nano 4 falls back or runs multimodal vision.",
+      "valueType": "STRING"
+    },
+    "max_words_per_panel": {
+      "defaultValue": {
+        "value": "42"
+      },
+      "description": "Target maximum word budget per comic panel narration line.",
+      "valueType": "NUMBER"
+    },
+    "enable_sfx_stripper": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Strip non-story comic SFX tokens (KRAAK, WHOOSH) during OCR cleanup.",
+      "valueType": "BOOLEAN"
+    },
+    "narration_system_prompt": {
+      "defaultValue": {
+        "value": "You are an award-winning webtoon recap director and accessibility narrator. Turn noisy comic OCR and visual cues into crisp, emotionally engaging narration."
+      },
+      "description": "System instruction shared across Chrome Gemini Nano 4 and Cloud Gemini.",
+      "valueType": "STRING"
+    }
+  },
+  "conditions": []
+}

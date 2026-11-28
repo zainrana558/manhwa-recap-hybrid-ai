@@ -163,3 +163,10 @@ pipeline/private_voice.py
 prisma/*.db
 public/downloads/
 PROJECT_CONTEXT_AND_NOTES.md
+
+# Firebase secrets & local CLI cache (NEVER commit service account keys)
+*service-account*.json
+firebase-debug.log*
+firestore-debug.log*
+.firebase/
+/out-hosting/

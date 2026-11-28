@@ -1,0 +1,54 @@
+name: Deploy Firebase Stack (Method 1 Service Account)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  firebase-deploy:
+    name: Build & Deploy Firestore, Remote Config & Firebase Hosting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Dependencies & Build Firebase Hosting Bundle
+        env:
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG: "true"
+        run: |
+          bun install --frozen-lockfile || bun install
+          bunx prisma generate
+          node scripts/build-firebase-hosting.mjs
+
+      - name: Authenticate via Google Cloud Service Account (Method 1 ADC)
+        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        shell: bash
+        run: |
+          echo "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}" > "$RUNNER_TEMP/service-account-key.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/service-account-key.json" >> "$GITHUB_ENV"
+
+      - name: Deploy Firestore Rules, Remote Config & Hosting (.web.app)
+        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' && secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID != '' }}
+        run: |
+          npx -y firebase-tools@latest deploy \
+            --only firestore,remoteconfig,hosting \
+            --project "${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}" \
+            --non-interactive
