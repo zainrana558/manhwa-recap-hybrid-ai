@@ -33,6 +33,7 @@ jobs:
           NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
           NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
           NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG: "true"
+          NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN }}
         run: |
           bun install --frozen-lockfile || bun install
           bunx prisma generate
