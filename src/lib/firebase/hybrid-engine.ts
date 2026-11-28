@@ -268,18 +268,16 @@ function buildHybridParams(
   extraGenerationConfig?: Record<string, unknown>,
   overrideCloudModel?: string
 ): HybridParams {
+  const selectedModel =
+    overrideCloudModel || rules.cloudFallbackModel || "gemini-3.5-flash-lite";
   return {
     mode: MODE_MAP[effectiveMode],
     inCloudParams: {
-      model: overrideCloudModel || rules.cloudFallbackModel || "gemini-3.5-flash-lite",
+      model: selectedModel,
       systemInstruction: rules.narrationSystemPrompt,
       generationConfig: {
         temperature: 0.45,
         maxOutputTokens: 420,
-        // Disable hidden thinking tokens so comic panel cleanup & narration stream in ~1-2s
-        thinkingConfig: {
-          thinkingBudget: 0,
-        },
         ...extraGenerationConfig,
       },
     },
