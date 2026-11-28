@@ -1859,9 +1859,9 @@ export function HybridAiStudio({
                   }
                   className="w-full h-8 rounded-lg border border-border bg-background px-2.5 text-xs font-mono"
                 >
-                  <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
-                  <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Fastest Cloud)</option>
-                  <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Reasoning)</option>
+                  <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
+                  <option value="gemini-3.8-flash-lite">gemini-3.8-flash-lite (Fastest Cloud)</option>
+                  <option value="gemini-3.8-pro">gemini-3.8-pro (Deep Reasoning)</option>
                 </select>
               </div>
 

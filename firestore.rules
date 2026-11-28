@@ -12,10 +12,10 @@ rules_version = '2';
 //   - id: string (required, immutable, 1..160 chars) - Project identifier
 //   - uid: string (required, immutable, 1..128 chars, must equal request.auth.uid) - Owner Firebase Auth UID
 //   - title: string (required, 1..240 chars) - Manhwa/webtoon recap project title
-//   - narrationStyle: string (required, 1..40 chars) - Narration voice/tone style
-//   - inferenceMode: string (required, 1..40 chars) - Hybrid AI routing mode
+//   - narrationStyle: string (required, 1..64 chars) - Narration voice/tone style
+//   - inferenceMode: string (required, 1..64 chars) - Hybrid AI routing mode
 //   - panels: list of maps (required, 0..50 items) - Storyboard panels with OCR & recap lines
-//   - arcSummary: string (optional, 0..8000 chars) - Generated chapter/arc summary
+//   - arcSummary: string (optional, 0..16000 chars) - Generated chapter/arc summary
 //   - telemetry: map (required, <= 10 keys, non-negative numbers) - Hybrid inference telemetry metrics
 //   - updatedAtIso: string (required, 1..64 chars, ISO-8601 format) - Client ISO-8601 update timestamp
 //   - updatedAtServer: timestamp (required on write via serverTimestamp(), recent timestamp) - Server write timestamp
@@ -113,16 +113,22 @@ service cloud.firestore {
     // Validate optional numeric metric inside a map (int or float within 0..maxVal)
     function isValidNonNegativeMetric(mapData, key, maxVal) {
       return !(key in mapData) ||
-             ((mapData[key] is int || mapData[key] is float) &&
+             (mapData[key] is number &&
               mapData[key] >= 0 &&
               mapData[key] <= maxVal);
     }
 
-    // Validate that a timestamp is recent (matches serverTimestamp() == request.time or within 5 minutes)
+    // Validate that a timestamp is recent (within the last 5 minutes)
     function isRecent(time) {
       return time is timestamp &&
              time > request.time - duration.value(5, 'm') &&
              time <= request.time;
+    }
+
+    // Validate serverTimestamp() == request.time (fast-path) or a recent timestamp
+    function isServerOrRecentTimestamp(time) {
+      return time is timestamp &&
+             (time == request.time || isRecent(time));
     }
 
     // ===============================================================
@@ -142,13 +148,13 @@ service cloud.firestore {
         'lastSource'
       ];
       return isValidMap(panel, allowedPanelKeys, 10) &&
-             (!('id' in panel) || (panel.id is string && panel.id.size() >= 1 && panel.id.size() <= 120)) &&
+             (!('id' in panel) || (panel.id is string && panel.id.size() >= 1 && panel.id.size() <= 160)) &&
              (!('title' in panel) || (panel.title is string && panel.title.size() <= 240)) &&
-             (!('rawOcr' in panel) || (panel.rawOcr is string && panel.rawOcr.size() <= 4000)) &&
-             (!('cleanedOcr' in panel) || (panel.cleanedOcr is string && panel.cleanedOcr.size() <= 4000)) &&
-             (!('recapLine' in panel) || (panel.recapLine is string && panel.recapLine.size() <= 2000)) &&
-             (!('visionNote' in panel) || (panel.visionNote is string && panel.visionNote.size() <= 2000)) &&
-             (!('holdSeconds' in panel) || ((panel.holdSeconds is int || panel.holdSeconds is float) && panel.holdSeconds >= 0 && panel.holdSeconds <= 600)) &&
+             (!('rawOcr' in panel) || (panel.rawOcr is string && panel.rawOcr.size() <= 6000)) &&
+             (!('cleanedOcr' in panel) || (panel.cleanedOcr is string && panel.cleanedOcr.size() <= 6000)) &&
+             (!('recapLine' in panel) || (panel.recapLine is string && panel.recapLine.size() <= 4000)) &&
+             (!('visionNote' in panel) || (panel.visionNote is string && panel.visionNote.size() <= 6000)) &&
+             (!('holdSeconds' in panel) || (panel.holdSeconds is number && panel.holdSeconds >= 0 && panel.holdSeconds <= 600)) &&
              (!('lastSource' in panel) || (panel.lastSource is string && panel.lastSource.size() <= 64));
     }
 
@@ -182,8 +188,8 @@ service cloud.firestore {
       let validPrimary = !('updatedAtServer' in data) || (data.updatedAtServer is timestamp);
       let validLegacy = !('updatedAt' in data) || (data.updatedAt is timestamp);
       let hasFreshServerTime =
-        ('updatedAtServer' in data && isRecent(data.updatedAtServer)) ||
-        ('updatedAt' in data && isRecent(data.updatedAt));
+        ('updatedAtServer' in data && isServerOrRecentTimestamp(data.updatedAtServer)) ||
+        ('updatedAt' in data && isServerOrRecentTimestamp(data.updatedAt));
       return validPrimary && validLegacy && hasFreshServerTime;
     }
 
@@ -217,10 +223,10 @@ service cloud.firestore {
              validStringLength('id', 1, 160) &&
              validStringLength('uid', 1, 128) &&
              validStringLength('title', 1, 240) &&
-             validStringLength('narrationStyle', 1, 40) &&
-             validStringLength('inferenceMode', 1, 40) &&
+             validStringLength('narrationStyle', 1, 64) &&
+             validStringLength('inferenceMode', 1, 64) &&
              isValidPanelsList(data.panels) &&
-             isValidOptionalString('arcSummary', 0, 8000) &&
+             isValidOptionalString('arcSummary', 0, 16000) &&
              isValidTelemetry(data.telemetry) &&
              validStringLength('updatedAtIso', 1, 64) &&
              isValidDateString(data.updatedAtIso) &&

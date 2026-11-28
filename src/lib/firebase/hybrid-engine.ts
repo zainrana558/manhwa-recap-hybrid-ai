@@ -260,7 +260,7 @@ function buildHybridParams(
   return {
     mode: MODE_MAP[effectiveMode],
     inCloudParams: {
-      model: rules.cloudFallbackModel || "gemini-2.5-flash",
+      model: rules.cloudFallbackModel || "gemini-3.8-flash",
       systemInstruction: rules.narrationSystemPrompt,
       generationConfig: {
         temperature: 0.45,
