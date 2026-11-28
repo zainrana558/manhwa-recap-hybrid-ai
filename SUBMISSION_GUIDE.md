@@ -7,9 +7,10 @@ Use the sections below directly when filling out the `#BuildHybridAI 2026` submi
 ## 1. Selected Platform
 - **Web (Chrome): Gemini Nano 4 via Firebase AI Logic**
 
-## 2. Public Code Repository URL
-- `https://github.com/zainrana558/manhwa-recap-hybrid-ai`
-- **License:** Apache License 2.0 (`LICENSE` visible at repository root & GitHub About section)
+## 2. Public Code Repository & Live Hosted URL
+- **GitHub Repo:** `https://github.com/zainrana558/manhwa-recap-hybrid-ai`
+- **Live Hosted App (Firebase Hosting):** `https://manhwa-hybrid-ai-2026.web.app`
+- **License:** Apache License 2.0 (`LICENSE` visible at repository root & GitHub About section) + CC-BY 4.0 attribution for *Pepper&Carrot* demo pages by David Revoy (`www.peppercarrot.com`)
 
 ## 3. Project Summary, Features & Value Proposition
 **Manhwa Recap Hybrid AI Studio** is a Chrome web application built with **Google Antigravity** and **Firebase AI Logic (`firebase/ai`)** that converts vertical-scroll webcomics and manhwa chapters into **studio-quality video narration scripts** and **accessibility audio-descriptions for blind and low-vision comic readers**.

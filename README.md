@@ -1,7 +1,8 @@
 # Manhwa Recap Hybrid AI Studio
 
+> **Live Demo:** https://manhwa-hybrid-ai-2026.web.app  
 > **Built for `#BuildHybridAI 2026` — Web (Chrome) Track**  
-> **On-Device Chrome Gemini Nano 4 + Cloud Gemini via Firebase AI Logic (`firebase/ai`), Firebase App Check, Remote Config, Cloud Firestore & Authentication**
+> **On-Device Chrome Gemini Nano 4 + Cloud Gemini (`gemini-3.8-flash`) via Firebase AI Logic (`firebase/ai`), Firebase App Check, Remote Config, Cloud Firestore & Authentication**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 [![Firebase AI Logic](https://img.shields.io/badge/Firebase-AI%20Logic%20%28Hybrid%29-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/docs/ai-logic/hybrid-on-device-inference)
@@ -24,7 +25,9 @@ A single webcomic or manhwa episode contains **80 to 250+ individual panels**, a
    - **OCR Garble & SFX De-Noising:** Strips vertical-slice OCR artifacts (`KRAAAK`, `FWOOOSH`, broken punctuation) across dozens of panels locally in milliseconds at `$0.00` token cost.
    - **Interactive Narration & Accessibility Rewriting:** Instant rewrites across 4 styles (*Cinematic Narrator*, *Dramatic Recap*, *Dry Humor*, and *Accessibility Audio-Description* for blind/low-vision comic fans) without unpublished creator manuscripts ever leaving the browser.
 2. **Complex Multimodal & Cross-Arc Tasks Route Seamlessly to Cloud Gemini (`IN_CLOUD`):**
-   - **Multimodal Panel Vision (`gemini-2.5-flash`):** Rasterizes complex action panels (`inlineData` PNG) to extract facial expressions, choreography, and lighting cues when dialogue alone isn't enough.
+   - **Multimodal Panel Vision + OCR (`gemini-3.8-flash` + `Schema.object`):** Rasterizes comic pages (`InlineDataPart` PNG) to extract bubble dialogue, facial expressions, choreography, and lighting cues.
+   - **Structured JSON AI Cinema Director & 16:9 Ken Burns Player:** Uses `Schema.object` / `Schema.enumString` to output deterministic camera moves (`ken-burns-zoom-in`, `pan-top-to-bottom`, `dramatic-shake`, `slow-pull-back`), emotion tags, BGM mood, and voice pace — playable immediately in-browser with WebAudio synth BGM and synchronized TTS!
+   - **Token-by-Token Streaming, Head-to-Head Benchmark Arena & Multi-Turn Co-Director (`model.startChat`):** Measures live TTFT (`ms`), total latency, and throughput (`tok/s`) across `ONLY_ON_DEVICE` vs `ONLY_IN_CLOUD` in 6 languages (`English`, `Spanish`, `Japanese`, `Korean`, `French`, `Urdu`).
    - **Automatic Cloud Fallback:** If a viewer opens the studio on a device without Gemini Nano hardware support (or while Nano is still downloading), Firebase AI Logic transparently falls back to Cloud Gemini with zero broken UX — while recording exact `InferenceSource` (`on_device` vs `in_cloud`) latency and token-savings telemetry per call.
 
 ---
@@ -136,6 +139,8 @@ Open **`http://localhost:3000`** in Chrome and click **Hybrid AI** in the top na
 
 ---
 
-## License
+## License & Attribution
 
-Licensed under the **Apache License, Version 2.0** — see [`LICENSE`](./LICENSE) for full details. All bundled sample comic strips in [`src/lib/demo-comics.ts`](./src/lib/demo-comics.ts) are 100% original procedural SVG artworks released under Apache-2.0.
+Licensed under the **Apache License, Version 2.0** — see [`LICENSE`](./LICENSE) for full details.
+- **Bundled Full-Color Demo Webcomics (`public/demo-webtoons/`):** *Pepper&Carrot* Episodes 1 & 3 by **David Revoy** ([www.peppercarrot.com](https://www.peppercarrot.com)), licensed under **Creative Commons Attribution 4.0 International (CC-BY 4.0)**.
+- **Original Procedural SVG Demo Strips (`src/lib/demo-comics.ts`):** *Iron Meridian*, *Glass Harbor 2099*, and *Aether Blade Academy* are 100% original procedural SVG artworks released under Apache-2.0.
