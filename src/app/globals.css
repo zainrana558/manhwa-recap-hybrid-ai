@@ -1,0 +1,1102 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+}
+
+/* Light theme — Porcelain Ivory, Lacquered Cherry Crimson & Champagne Gold */
+:root {
+  --radius: 0.875rem;
+  --background: #FDFBF8;
+  --foreground: #170D11;
+  --card: #FFFFFF;
+  --card-foreground: #170D11;
+  --popover: #FFFFFF;
+  --popover-foreground: #170D11;
+  --primary: #C81D45;
+  --primary-foreground: #FFF9FA;
+  --secondary: #F7EFF1;
+  --secondary-foreground: #170D11;
+  --muted: #F6F0EC;
+  --muted-foreground: #6B565E;
+  --accent: #FCE7EC;
+  --accent-foreground: #8F102F;
+  --destructive: #B91C1C;
+  --border: rgba(138, 22, 54, 0.14);
+  --input: rgba(138, 22, 54, 0.18);
+  --ring: #C81D45;
+  --chart-1: #C81D45;
+  --chart-2: #B8862B;
+  --chart-3: #15803D;
+  --chart-4: #7C3AED;
+  --chart-5: #E11D48;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #170D11;
+  --sidebar-primary: #C81D45;
+  --sidebar-primary-foreground: #FFF9FA;
+  --sidebar-accent: #FCE7EC;
+  --sidebar-accent-foreground: #8F102F;
+  --sidebar-border: rgba(138, 22, 54, 0.14);
+  --sidebar-ring: #C81D45;
+  color-scheme: light;
+}
+
+/* Dark theme — Velvet Obsidian, Popping Cherry Crimson & Luminous Champagne Gold */
+.dark {
+  --background: #0B0709;
+  --foreground: #FFF8F5;
+  --card: #150E12;
+  --card-foreground: #FFF8F5;
+  --popover: #191015;
+  --popover-foreground: #FFF8F5;
+  --primary: #E11D48;
+  --primary-foreground: #FFF9FA;
+  --secondary: #22161C;
+  --secondary-foreground: #FFF8F5;
+  --muted: #1D1318;
+  --muted-foreground: #BDA6AE;
+  --accent: #2D1620;
+  --accent-foreground: #FFE4EA;
+  --destructive: #EF4444;
+  --border: rgba(244, 63, 94, 0.22);
+  --input: rgba(244, 63, 94, 0.28);
+  --ring: #F43F5E;
+  --chart-1: #F43F5E;
+  --chart-2: #F5D27A;
+  --chart-3: #10B981;
+  --chart-4: #A78BFA;
+  --chart-5: #FB7185;
+  --sidebar: #150E12;
+  --sidebar-foreground: #FFF8F5;
+  --sidebar-primary: #E11D48;
+  --sidebar-primary-foreground: #FFF9FA;
+  --sidebar-accent: #2D1620;
+  --sidebar-accent-foreground: #FFE4EA;
+  --sidebar-border: rgba(244, 63, 94, 0.22);
+  --sidebar-ring: #F43F5E;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Custom scrollbar */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(0.35 0.01 75) transparent;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: oklch(0.35 0.01 75);
+  border-radius: 9999px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background-color: oklch(0.45 0.01 75);
+}
+
+/* Glow pulse for active progress */
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 oklch(0.78 0.17 65 / 0.4); }
+  50% { box-shadow: 0 0 20px 4px oklch(0.78 0.17 65 / 0.15); }
+}
+.glow-pulse {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+/* Subtle grain texture overlay — theme-aware */
+.bg-grain {
+  background-image: radial-gradient(circle at 1px 1px, oklch(0.4 0.01 75 / 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+:root:not(.dark) .bg-grain {
+  background-image: radial-gradient(circle at 1px 1px, oklch(0.5 0.01 75 / 0.06) 1px, transparent 0);
+}
+.dark .bg-grain {
+  background-image: radial-gradient(circle at 1px 1px, oklch(0.4 0.01 75 / 0.04) 1px, transparent 0);
+}
+
+/* Gradient text — theme-aware */
+.text-gradient {
+  background: linear-gradient(135deg, oklch(0.55 0.18 65) 0%, oklch(0.5 0.16 45) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.dark .text-gradient {
+  background: linear-gradient(135deg, oklch(0.85 0.15 65) 0%, oklch(0.72 0.18 45) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Subtle floating animation for hero */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Fade-in animation for results */
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up {
+  animation: fade-in-up 0.3s ease-out;
+}
+
+/* Pulse glow for active job stages */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 oklch(0.78 0.17 65 / 0.3); }
+  50% { box-shadow: 0 0 12px 2px oklch(0.78 0.17 65 / 0.1); }
+}
+.pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Gradient slide animation for header line */
+@keyframes gradient-slide {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* Shimmer animation for loading states */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.animate-shimmer {
+  animation: shimmer 2s infinite linear;
+  background-size: 200% 100%;
+}
+
+/* Bounce-in animation for step icons */
+@keyframes bounce-in {
+  0% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1.05); }
+  70% { transform: scale(0.9); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-bounce-in {
+  animation: bounce-in 0.5s ease-out;
+}
+
+/* Glow border animation for cards */
+@keyframes glow-border {
+  0%, 100% { border-color: oklch(0.78 0.17 65 / 0.2); }
+  50% { border-color: oklch(0.78 0.17 65 / 0.5); }
+}
+.animate-glow-border {
+  animation: glow-border 2s ease-in-out infinite;
+}
+
+/* Typing cursor blink for search placeholder */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Icon bounce micro-interaction */
+@keyframes icon-bounce {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-4px); }
+  60% { transform: translateY(-2px); }
+}
+.animate-icon-bounce {
+  animation: icon-bounce 0.4s ease-out;
+}
+
+/* Scroll-triggered section entrance */
+@keyframes section-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-section-in {
+  opacity: 0;
+  animation: section-in 0.6s ease-out forwards;
+}
+
+/* Staggered children */
+@keyframes item-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-item-in {
+  opacity: 0;
+  animation: item-in 0.4s ease-out forwards;
+}
+
+/* Scroll progress shimmer */
+@keyframes progress-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Pulse ring for onboarding spots */
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 oklch(0.78 0.17 65 / 0.6); }
+  70% { box-shadow: 0 0 0 10px oklch(0.78 0.17 65 / 0); }
+  100% { box-shadow: 0 0 0 0 oklch(0.78 0.17 65 / 0); }
+}
+.animate-pulse-ring {
+  animation: pulse-ring 1.5s ease-in-out infinite;
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: oklch(0.17 0.006 75 / 0.6);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+:root:not(.dark) .glass {
+  background: oklch(1 0 0 / 0.7);
+}
+
+/* Feature card hover glow */
+@keyframes feature-glow {
+  0%, 100% { box-shadow: 0 0 20px -5px oklch(0.78 0.17 65 / 0.1); }
+  50% { box-shadow: 0 0 30px -5px oklch(0.78 0.17 65 / 0.25); }
+}
+.animate-feature-glow {
+  animation: feature-glow 3s ease-in-out infinite;
+}
+
+/* Bookmark pop */
+@keyframes bookmark-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.3); }
+  60% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+.animate-bookmark-pop {
+  animation: bookmark-pop 0.35s ease-out;
+}
+
+/* Hero glow orb float animations */
+@keyframes float-orb-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(30px, -40px) scale(1.05); }
+  50% { transform: translate(-20px, -20px) scale(0.95); }
+  75% { transform: translate(15px, 10px) scale(1.02); }
+}
+@keyframes float-orb-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(-25px, 20px) scale(0.98); }
+  50% { transform: translate(35px, -30px) scale(1.04); }
+  75% { transform: translate(-10px, -15px) scale(0.96); }
+}
+@keyframes float-orb-3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(20px, 25px) scale(1.03); }
+  66% { transform: translate(-30px, -10px) scale(0.97); }
+}
+
+/* Typing cursor for search placeholder */
+@keyframes typing-cursor {
+  0%, 100% { border-right-color: oklch(0.78 0.17 65); }
+  50% { border-right-color: transparent; }
+}
+
+/* Gradient mesh animation */
+@keyframes gradient-mesh {
+  0%, 100% { background-position: 0% 50%; }
+  25% { background-position: 100% 0%; }
+  50% { background-position: 100% 100%; }
+  75% { background-position: 0% 100%; }
+}
+
+/* Subtle scale pulse for interactive elements */
+@keyframes subtle-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+/* Slide in from right */
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-in-right {
+  animation: slide-in-right 0.3s ease-out;
+}
+
+/* Smooth card lift */
+@keyframes card-lift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+/* Conic gradient rotation for decorative elements */
+@keyframes gradient-rotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.animate-gradient-rotate {
+  animation: gradient-rotate 8s linear infinite;
+}
+
+/* Subtle border-radius morphing for cards */
+@keyframes morph {
+  0%, 100% { border-radius: 60% 40% 50% 50% / 50% 60% 40% 50%; }
+  25% { border-radius: 40% 60% 60% 40% / 50% 40% 60% 50%; }
+  50% { border-radius: 50% 50% 40% 60% / 60% 50% 50% 40%; }
+  75% { border-radius: 60% 40% 50% 50% / 40% 50% 60% 50%; }
+}
+.animate-morph {
+  animation: morph 8s ease-in-out infinite;
+}
+
+/* Very subtle scale breathe for ambient feel */
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.01); }
+}
+.animate-breathe {
+  animation: breathe 4s ease-in-out infinite;
+}
+
+/* === NEW UTILITY CLASSES & ANIMATIONS === */
+
+/* Glassmorphism card with border, shadow, and backdrop blur */
+.glass-card {
+  background: oklch(0.17 0.006 75 / 0.5);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid oklch(0.78 0.17 65 / 0.12);
+  box-shadow: 0 4px 24px -4px oklch(0 0 0 / 0.3), 0 0 0 1px oklch(0.78 0.17 65 / 0.05);
+}
+:root:not(.dark) .glass-card {
+  background: oklch(1 0 0 / 0.65);
+  border-color: oklch(0.55 0.18 65 / 0.15);
+  box-shadow: 0 4px 24px -4px oklch(0 0 0 / 0.08), 0 0 0 1px oklch(0.55 0.18 65 / 0.08);
+}
+
+/* Animated gradient border (rotating conic gradient) */
+.gradient-border {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 0deg,
+    oklch(0.78 0.17 65 / 0.6),
+    oklch(0.72 0.18 45 / 0.2),
+    oklch(0.85 0.15 75 / 0.4),
+    oklch(0.78 0.17 65 / 0.6)
+  );
+  animation: gradient-rotate 4s linear infinite;
+  z-index: -1;
+}
+.gradient-border::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: var(--card);
+  z-index: -1;
+}
+
+/* Ripple effect for button clicks */
+@keyframes ripple {
+  0% { transform: scale(0); opacity: 0.5; }
+  100% { transform: scale(4); opacity: 0; }
+}
+.animate-ripple {
+  animation: ripple 0.6s ease-out;
+}
+
+/* Slide up stagger for list animations */
+@keyframes slide-up-stagger {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Hover lift with shadow increase */
+.hover-lift {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px -8px oklch(0 0 0 / 0.4), 0 0 0 1px oklch(0.78 0.17 65 / 0.08);
+}
+:root:not(.dark) .hover-lift:hover {
+  box-shadow: 0 8px 30px -8px oklch(0 0 0 / 0.1), 0 0 0 1px oklch(0.55 0.18 65 / 0.1);
+}
+
+/* Shine/reflection sweep on hover */
+.shine-effect {
+  position: relative;
+  overflow: hidden;
+}
+.shine-effect::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    oklch(0.98 0.005 75 / 0.12),
+    transparent
+  );
+  transition: left 0.6s ease;
+  z-index: 1;
+  pointer-events: none;
+}
+.shine-effect:hover::before {
+  left: 150%;
+}
+
+/* Subtle text glow for primary colored text */
+.text-glow {
+  color: var(--primary);
+  text-shadow: 0 0 20px oklch(0.78 0.17 65 / 0.4), 0 0 40px oklch(0.78 0.17 65 / 0.15);
+}
+:root:not(.dark) .text-glow {
+  text-shadow: 0 0 20px oklch(0.55 0.18 65 / 0.3), 0 0 40px oklch(0.55 0.18 65 / 0.1);
+}
+
+/* Stronger backdrop blur */
+.backdrop-blur-strong {
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+}
+
+/* Marquee scroll for badges */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+
+/* Animated border glow for focused/active elements */
+@keyframes border-glow-anim {
+  0%, 100% { border-color: oklch(0.78 0.17 65 / 0.25); box-shadow: 0 0 0 0 oklch(0.78 0.17 65 / 0); }
+  50% { border-color: oklch(0.78 0.17 65 / 0.6); box-shadow: 0 0 12px 2px oklch(0.78 0.17 65 / 0.12); }
+}
+.border-glow {
+  animation: border-glow-anim 2s ease-in-out infinite;
+}
+
+/* Stagger delay utilities for children animations */
+.stagger-1 { animation-delay: 100ms; }
+.stagger-2 { animation-delay: 200ms; }
+.stagger-3 { animation-delay: 300ms; }
+.stagger-4 { animation-delay: 400ms; }
+.stagger-5 { animation-delay: 500ms; }
+.stagger-6 { animation-delay: 600ms; }
+.stagger-7 { animation-delay: 700ms; }
+.stagger-8 { animation-delay: 800ms; }
+
+/* Glass card that brightens on hover */
+.glass-card-hover {
+  background: oklch(0.17 0.006 75 / 0.5);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid oklch(0.78 0.17 65 / 0.12);
+  box-shadow: 0 4px 24px -4px oklch(0 0 0 / 0.3), 0 0 0 1px oklch(0.78 0.17 65 / 0.05);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+:root:not(.dark) .glass-card-hover {
+  background: oklch(1 0 0 / 0.65);
+  border-color: oklch(0.55 0.18 65 / 0.15);
+  box-shadow: 0 4px 24px -4px oklch(0 0 0 / 0.08), 0 0 0 1px oklch(0.55 0.18 65 / 0.08);
+}
+.glass-card-hover:hover {
+  background: oklch(0.17 0.006 75 / 0.7);
+  box-shadow: 0 4px 24px -4px oklch(0 0 0 / 0.4), 0 0 0 1px oklch(0.78 0.17 65 / 0.1);
+}
+:root:not(.dark) .glass-card-hover:hover {
+  background: oklch(1 0 0 / 0.85);
+  box-shadow: 0 4px 24px -4px oklch(0 0 0 / 0.12), 0 0 0 1px oklch(0.55 0.18 65 / 0.15);
+}
+
+/* Quick scale pulse for stat numbers */
+@keyframes count-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+.animate-count-pulse {
+  animation: count-pulse 0.3s ease-out;
+}
+
+/* Decorative line draw animation */
+@keyframes draw-line {
+  from { width: 0; }
+  to { width: 100%; }
+}
+.animate-draw-line {
+  animation: draw-line 0.8s ease-out;
+}
+
+/* Gradient separator that fades on both ends */
+.gradient-separator {
+  background: linear-gradient(90deg, transparent, oklch(0.78 0.17 65 / 0.3), transparent);
+  height: 1px;
+}
+
+/* Slow orbital rotation for decorative dots */
+@keyframes orbit {
+  from { transform: rotate(0deg) translateX(12px) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(12px) rotate(-360deg); }
+}
+.animate-orbit {
+  animation: orbit 20s linear infinite;
+}
+
+/* Small box-shadow glow on hover */
+.hover-glow-sm {
+  transition: box-shadow 0.3s ease;
+}
+.hover-glow-sm:hover {
+  box-shadow: 0 0 12px oklch(0.78 0.17 65 / 0.15);
+}
+
+/* Subtle text shadow for headings */
+.text-shadow-sm {
+  text-shadow: 0 1px 2px oklch(0 0 0 / 0.1);
+}
+
+/* Fade in with scale for modals/dialogs */
+@keyframes fade-in-scale {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-fade-in-scale {
+  animation: fade-in-scale 0.4s ease-out;
+}
+
+/* === ROUND 11: 6 NEW CSS UTILITIES === */
+
+/* Noise texture overlay — very subtle grain using SVG data URI */
+.noise-overlay {
+  position: relative;
+}
+.noise-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  pointer-events: none;
+ background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  z-index: 1;
+}
+
+/* Gradient text shift animation for hero headings */
+@keyframes gradient-text-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.animate-gradient-text {
+ background-size: 200% 200%;
+  animation: gradient-text-shift 6s ease infinite;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Card spotlight — radial gradient glow at center on hover */
+.card-spotlight {
+  position: relative;
+}
+.card-spotlight::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200px;
+  height: 200px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, oklch(0.78 0.17 65 / 0.15) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.card-spotlight:hover::before {
+  opacity: 0.08;
+}
+
+/* Shimmer background — subtle moving shimmer for card backgrounds on hover */
+.shimmer-bg {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    oklch(0.78 0.17 65 / 0.04) 45%,
+    oklch(0.78 0.17 65 / 0.06) 50%,
+    oklch(0.78 0.17 65 / 0.04) 55%,
+    transparent 60%
+  );
+  background-size: 200% 100%;
+  transform: translateX(-100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.shimmer-bg:hover::before {
+  animation: shimmer 1.5s ease-in-out;
+}
+
+/* Text outline — stroke effect with transparent fill */
+.text-outline {
+  -webkit-text-stroke: 1px currentColor;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Wiggle animation — subtle horizontal rotation for interactive hints */
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(2deg); }
+  75% { transform: rotate(-2deg); }
+}
+.animate-wiggle {
+  animation: wiggle 0.4s ease-in-out;
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+
+
+
+
+/* ==========================================================================
+   Cherry Velvet & Champagne Gold Luxury (High-Contrast, Alive, Zero Glass)
+   ========================================================================== */
+html.dark body {
+  background-color: #0B0709;
+  background-image:
+    radial-gradient(ellipse 85% 48% at 50% -12%, rgba(225, 29, 72, 0.30) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 30% at 82% 8%, rgba(245, 210, 122, 0.13) 0%, transparent 55%),
+    radial-gradient(ellipse 45% 28% at 18% 10%, rgba(159, 18, 57, 0.22) 0%, transparent 58%);
+  background-attachment: scroll;
+}
+
+html:not(.dark) body {
+  background-color: #FDFBF8;
+  background-image:
+    radial-gradient(ellipse 80% 42% at 50% -10%, rgba(225, 29, 72, 0.10) 0%, transparent 62%),
+    radial-gradient(ellipse 45% 30% at 85% 5%, rgba(184, 134, 43, 0.10) 0%, transparent 55%);
+  background-attachment: scroll;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-serif), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+/* Vivid Cherry-to-Champagne-Gold luxury foil accent */
+.gold-foil {
+  background: linear-gradient(120deg, #FF5C7C 0%, #E11D48 42%, #F5D27A 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root:not(.dark) .gold-foil {
+  background: linear-gradient(120deg, #E11D48 0%, #9F1239 55%, #B8862B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient {
+  background: linear-gradient(120deg, #FF5C7C 0%, #E11D48 48%, #F5D27A 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+/* Lacquered Cherry CTA button — bold, popping, solid luxury (zero glass) */
+.btn-sovereign {
+  background: linear-gradient(135deg, #F43F5E 0%, #D11541 55%, #9F0F32 100%);
+  color: #FFF9FA;
+  box-shadow: 0 10px 28px -6px rgba(225, 29, 72, 0.62), inset 0 1px 0 rgba(255, 210, 220, 0.45);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.btn-sovereign:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  filter: brightness(1.08);
+  box-shadow: 0 16px 36px -6px rgba(244, 63, 94, 0.72), inset 0 1px 0 rgba(255, 225, 232, 0.65);
+}
+
+.btn-sovereign:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Sculpted elevated card — pops off canvas with vivid cherry + gold rim on hover */
+.luxury-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.72);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+:root:not(.dark) .luxury-card {
+  box-shadow: 0 12px 30px -14px rgba(138, 22, 54, 0.14);
+}
+
+.luxury-card:hover {
+  transform: translateY(-7px);
+  border-color: rgba(244, 63, 94, 0.75);
+  box-shadow: 0 24px 50px -14px rgba(225, 29, 72, 0.40), 0 0 0 1px rgba(245, 210, 122, 0.35);
+}
+
+:root:not(.dark) .luxury-card:hover {
+  border-color: rgba(200, 29, 69, 0.65);
+  box-shadow: 0 22px 44px -14px rgba(200, 29, 69, 0.24), 0 0 0 1px rgba(184, 134, 43, 0.28);
+}
+
+.editorial-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.38), rgba(245, 210, 122, 0.35), transparent);
+}
+
+.gradient-separator {
+  height: 1px !important;
+  background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.38), rgba(245, 210, 122, 0.35), transparent) !important;
+}
+
+.glass, .backdrop-blur-strong { background: var(--card) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+
+/* ==========================================================================
+   Full-Page Luxury Salon Background Canvas & Hero Pavilion (Zero Glass)
+   ========================================================================== */
+.studio-canvas {
+  background-color: #FCF7F4;
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% 0%, rgba(225, 29, 72, 0.13) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 88% 18%, rgba(212, 165, 65, 0.14) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 40% at 12% 35%, rgba(190, 18, 60, 0.08) 0%, transparent 55%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0 L60 30 L30 60 L0 30 Z' fill='none' stroke='%23B8862B' stroke-opacity='0.07' stroke-width='0.8'/%3E%3Ccircle cx='30' cy='30' r='1.2' fill='%23C81D45' fill-opacity='0.08'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #FFF9F6 0%, #F9EFEA 50%, #FBF5F0 100%);
+  background-attachment: scroll;
+}
+
+.dark .studio-canvas {
+  background-color: #0D060A;
+  background-image:
+    radial-gradient(ellipse 90% 50% at 50% -5%, rgba(225, 29, 72, 0.36) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 38% at 86% 16%, rgba(245, 210, 122, 0.16) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 42% at 12% 28%, rgba(159, 18, 57, 0.28) 0%, transparent 58%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0 L60 30 L30 60 L0 30 Z' fill='none' stroke='%23F5D27A' stroke-opacity='0.055' stroke-width='0.75'/%3E%3Ccircle cx='30' cy='30' r='1.1' fill='%23F43F5E' fill-opacity='0.09'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #1B0812 0%, #0E060B 45%, #160710 100%);
+  background-attachment: scroll;
+}
+
+.hero-pavilion {
+  background: linear-gradient(160deg, #FFFFFF 0%, #FFF5F7 55%, #FCF3E8 100%);
+  border: 1px solid rgba(200, 29, 69, 0.20);
+  box-shadow: 0 28px 70px -24px rgba(159, 18, 57, 0.18), 0 0 0 1px rgba(184, 134, 43, 0.12);
+}
+
+.dark .hero-pavilion {
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 0%, rgba(225, 29, 72, 0.24) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 45% at 85% 100%, rgba(245, 210, 122, 0.10) 0%, transparent 65%),
+    linear-gradient(165deg, #1D0B14 0%, #12080D 55%, #1A0A12 100%);
+  border: 1px solid rgba(245, 210, 122, 0.28);
+  box-shadow: 0 32px 80px -20px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(225, 29, 72, 0.22);
+}
+
+
+/* ==========================================================================
+   Unique Kinetic Atelier Motion & Living Velvet Silk Stage
+   ========================================================================== */
+@keyframes editorial-marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+.animate-editorial-marquee {
+  animation: editorial-marquee 32s linear infinite;
+}
+
+@keyframes silk-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(4%, -3%, 0) scale(1.06); }
+  66% { transform: translate3d(-3%, 4%, 0) scale(0.96); }
+}
+
+@keyframes silk-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  40% { transform: translate3d(-5%, 3%, 0) scale(1.08); }
+  75% { transform: translate3d(3%, -4%, 0) scale(0.95); }
+}
+
+.silk-orb-a {
+  animation: silk-drift-a 16s ease-in-out infinite;
+}
+
+.silk-orb-b {
+  animation: silk-drift-b 20s ease-in-out infinite;
+}
+
+@keyframes foil-sweep {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.gold-foil-live {
+  background: linear-gradient(115deg, #FF5C7C 0%, #E11D48 28%, #FFF0B8 52%, #F5D27A 72%, #FF5C7C 100%);
+  background-size: 240% 240%;
+  animation: foil-sweep 6s ease-in-out infinite;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root:not(.dark) .gold-foil-live {
+  background: linear-gradient(115deg, #E11D48 0%, #9F1239 32%, #D49B35 55%, #C81D45 80%, #E11D48 100%);
+  background-size: 240% 240%;
+  animation: foil-sweep 6s ease-in-out infinite;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes atelier-ember-rise {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(45deg) scale(0.7);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.72;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(26px, -108vh, 0) rotate(225deg) scale(1.1);
+    opacity: 0;
+  }
+}
+.atelier-ember {
+  animation-name: atelier-ember-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+   Zero-Lag Hardware-Accelerated 3D Tilt & Holographic Shine Grid Cards
+   ========================================================================== */
+.tilt-card-outer {
+  perspective: 950px;
+  content-visibility: auto;
+  contain-intrinsic-size: 200px 320px;
+}
+
+.tilt-card-inner {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.tilt-card-outer:hover .tilt-card-inner {
+  transform: translateY(-6px) scale(1.025) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+}
+
+.tilt-card-sheen {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(240px circle at var(--mx) var(--my), rgba(255, 244, 198, 0.36), rgba(244, 63, 94, 0.14) 48%, transparent 72%);
+}
+
+.tilt-card-outer:hover .tilt-card-sheen {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Live Previewable Luxury Background Variants (Bold, Distinct, GPU-Light)
+   ========================================================================== */
+
+/* 1. Crimson Silk Curtain — Rich Opera-House Velvet Drapery */
+.bg-variant-curtain {
+  background-color: #FBEFEA;
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% 0%, rgba(225, 29, 72, 0.28) 0%, transparent 62%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(159, 18, 57, 0.12) 0px,
+      rgba(255, 255, 255, 0.08) 32px,
+      rgba(159, 18, 57, 0.16) 64px,
+      rgba(212, 165, 65, 0.08) 96px,
+      rgba(159, 18, 57, 0.12) 128px
+    ),
+    linear-gradient(180deg, #FFF5F2 0%, #F4DFDA 55%, #FBF0EC 100%);
+}
+.dark .bg-variant-curtain {
+  background-color: #16040C;
+  background-image:
+    radial-gradient(ellipse 95% 58% at 50% -2%, rgba(244, 63, 94, 0.52) 0%, rgba(159, 18, 57, 0.24) 42%, transparent 68%),
+    radial-gradient(ellipse 52% 40% at 15% 22%, rgba(245, 210, 122, 0.22) 0%, transparent 58%),
+    radial-gradient(ellipse 52% 40% at 85% 22%, rgba(245, 210, 122, 0.22) 0%, transparent 58%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(8, 2, 5, 0.62) 0px,
+      rgba(225, 29, 72, 0.26) 28px,
+      rgba(8, 2, 5, 0.72) 56px,
+      rgba(245, 210, 122, 0.14) 84px,
+      rgba(8, 2, 5, 0.62) 112px
+    ),
+    linear-gradient(180deg, #3A071B 0%, #19040D 50%, #2B0615 100%);
+}
+
+/* 2. Imperial Marble & Gold Vein — Nero Obsidian + Luminous Gold Kintsugi */
+.bg-variant-marble {
+  background-color: #F8F3EC;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 18% 8%, rgba(184, 134, 43, 0.22) 0%, transparent 58%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none'%3E%3Cpath d='M-20 60 C 50 110, 120 30, 200 120 S 310 190, 380 140' stroke='%23B8862B' stroke-opacity='0.42' stroke-width='1.8'/%3E%3Cpath d='M-20 220 C 80 180, 160 270, 260 210 S 330 280, 390 250' stroke='%23C81D45' stroke-opacity='0.28' stroke-width='1.4'/%3E%3Cpath d='M50 -20 C 90 80, 170 110, 145 215 S 215 310, 280 380' stroke='%23B8862B' stroke-opacity='0.32' stroke-width='1.2'/%3E%3Cpath d='M240 -20 C 205 70, 290 140, 245 245 S 310 320, 355 380' stroke='%23B8862B' stroke-opacity='0.24' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(155deg, #FFFBF5 0%, #EFE5D8 52%, #FAF3EA 100%);
+}
+.dark .bg-variant-marble {
+  background-color: #090B10;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 18% 12%, rgba(245, 210, 122, 0.24) 0%, transparent 58%),
+    radial-gradient(ellipse 75% 48% at 84% 32%, rgba(225, 29, 72, 0.24) 0%, transparent 58%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none'%3E%3Cpath d='M-20 60 C 50 110, 120 30, 200 120 S 310 190, 380 140' stroke='%23F5D27A' stroke-opacity='0.44' stroke-width='1.8'/%3E%3Cpath d='M-20 60 C 50 110, 120 30, 200 120 S 310 190, 380 140' stroke='%23FFF0B8' stroke-opacity='0.18' stroke-width='4.5'/%3E%3Cpath d='M-20 220 C 80 180, 160 270, 260 210 S 330 280, 390 250' stroke='%23F43F5E' stroke-opacity='0.34' stroke-width='1.4'/%3E%3Cpath d='M50 -20 C 90 80, 170 110, 145 215 S 215 310, 280 380' stroke='%23F5D27A' stroke-opacity='0.30' stroke-width='1.2'/%3E%3Cpath d='M240 -20 C 205 70, 290 140, 245 245 S 310 320, 355 380' stroke='%23FFF0B8' stroke-opacity='0.22' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(150deg, #131620 0%, #090B10 48%, #140E18 100%);
+}
+
+/* 3. Sunburst Art-Deco Fan — Bold Gatsby Champagne Gold Palais */
+.bg-variant-deco {
+  background-color: #FAF1E6;
+  background-image:
+    radial-gradient(ellipse 90% 52% at 50% 0%, rgba(212, 165, 65, 0.28) 0%, transparent 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23B8862B' stroke-opacity='0.34' stroke-width='1.1'%3E%3Cpath d='M0 96 A48 48 0 0 1 96 96'/%3E%3Cpath d='M12 96 A36 36 0 0 1 84 96'/%3E%3Cpath d='M24 96 A24 24 0 0 1 72 96'/%3E%3Cpath d='M48 96 L48 48 M48 96 L24 54 M48 96 L72 54'/%3E%3Cpath d='M-48 48 A48 48 0 0 1 48 48 M48 48 A48 48 0 0 1 144 48'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #FFF7EC 0%, #F2E2CE 55%, #FAF0E2 100%);
+}
+.dark .bg-variant-deco {
+  background-color: #160C08;
+  background-image:
+    radial-gradient(ellipse 92% 55% at 50% -4%, rgba(245, 210, 122, 0.34) 0%, rgba(225, 29, 72, 0.22) 45%, transparent 68%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23F5D27A' stroke-opacity='0.26' stroke-width='1.05'%3E%3Cpath d='M0 96 A48 48 0 0 1 96 96'/%3E%3Cpath d='M12 96 A36 36 0 0 1 84 96'/%3E%3Cpath d='M24 96 A24 24 0 0 1 72 96'/%3E%3Cpath d='M48 96 L48 48 M48 96 L24 54 M48 96 L72 54'/%3E%3Cpath d='M-48 48 A48 48 0 0 1 48 48 M48 48 A48 48 0 0 1 144 48'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #28140C 0%, #14090A 48%, #220E0D 100%);
+}
+
+/* 4. Cherry Spotlight Grid — Pure Obsidian Runway + Vivid Cherry Aura + Crosshairs */
+.bg-variant-runway {
+  background-color: #FDF8F8;
+  background-image:
+    radial-gradient(circle 680px at 50% 14%, rgba(225, 29, 72, 0.24) 0%, transparent 64%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg stroke='%23C81D45' stroke-opacity='0.14' stroke-width='0.9'%3E%3Cline x1='0' y1='0' x2='96' y2='0'/%3E%3Cline x1='0' y1='0' x2='0' y2='96'/%3E%3C/g%3E%3Cg stroke='%23B8862B' stroke-opacity='0.55' stroke-width='1.3'%3E%3Cline x1='-5' y1='0' x2='5' y2='0'/%3E%3Cline x1='0' y1='-5' x2='0' y2='5'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #FFFDFB 0%, #F7E9EC 100%);
+}
+.dark .bg-variant-runway {
+  background-color: #050305;
+  background-image:
+    radial-gradient(circle 680px at 50% 16%, rgba(244, 63, 94, 0.48) 0%, rgba(159, 18, 57, 0.20) 42%, transparent 70%),
+    radial-gradient(circle 480px at 50% 68%, rgba(245, 210, 122, 0.16) 0%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg stroke='%23F43F5E' stroke-opacity='0.15' stroke-width='0.85'%3E%3Cline x1='0' y1='0' x2='96' y2='0'/%3E%3Cline x1='0' y1='0' x2='0' y2='96'/%3E%3C/g%3E%3Cg stroke='%23F5D27A' stroke-opacity='0.65' stroke-width='1.3'%3E%3Cline x1='-5' y1='0' x2='5' y2='0'/%3E%3Cline x1='0' y1='-5' x2='0' y2='5'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #0E050A 0%, #050305 55%, #0D0409 100%);
+}
+
+/* 5. Nocturne Ink & Gold Dust — Midnight Indigo-Plum Sumi Wash + Maki-e Gold Leaf */
+.bg-variant-ink {
+  background-color: #F4F1FA;
+  background-image:
+    radial-gradient(ellipse 65% 44% at 18% 15%, rgba(190, 18, 60, 0.20) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 84% 30%, rgba(124, 58, 237, 0.18) 0%, transparent 58%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23B8862B' fill-opacity='0.48'%3E%3Ccircle cx='18' cy='28' r='1.6'/%3E%3Ccircle cx='72' cy='16' r='1.2'/%3E%3Ccircle cx='120' cy='46' r='2'/%3E%3Ccircle cx='42' cy='86' r='1.3'/%3E%3Ccircle cx='98' cy='106' r='1.8'/%3E%3Ccircle cx='16' cy='126' r='1.4'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(165deg, #FBF8FF 0%, #EFE8F8 55%, #F9F2F6 100%);
+}
+.dark .bg-variant-ink {
+  background-color: #090818;
+  background-image:
+    radial-gradient(ellipse 68% 46% at 16% 14%, rgba(244, 63, 94, 0.42) 0%, transparent 58%),
+    radial-gradient(ellipse 62% 44% at 86% 24%, rgba(124, 58, 237, 0.34) 0%, transparent 58%),
+    radial-gradient(ellipse 72% 45% at 50% 68%, rgba(245, 210, 122, 0.22) 0%, transparent 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23F5D27A' fill-opacity='0.52'%3E%3Ccircle cx='18' cy='28' r='1.6'/%3E%3Ccircle cx='72' cy='16' r='1.2'/%3E%3Ccircle cx='120' cy='46' r='2.1'/%3E%3Ccircle cx='42' cy='86' r='1.3'/%3E%3Ccircle cx='98' cy='106' r='1.8'/%3E%3Ccircle cx='16' cy='126' r='1.4'/%3E%3Ccircle cx='128' cy='128' r='1.2'/%3E%3C/g%3E%3Cg fill='%23FB7185' fill-opacity='0.44'%3E%3Ccircle cx='56' cy='54' r='1.5'/%3E%3Ccircle cx='108' cy='20' r='1.3'/%3E%3Ccircle cx='80' cy='124' r='1.6'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(165deg, #120E2A 0%, #090716 48%, #1C091C 100%);
+}

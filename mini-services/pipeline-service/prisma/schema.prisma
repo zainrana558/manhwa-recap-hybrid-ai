@@ -1,0 +1,122 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  title     String
+  content   String?
+  published Boolean  @default(false)
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Master Recap Pipeline models
+// ---------------------------------------------------------------------------
+
+model Job {
+  id          String    @id @default(cuid())
+  mangaId     String    // MangaDex manga id
+  mangaTitle  String
+  coverUrl    String?
+  language    String    @default("en") // requested language
+  sourceLang  String?   // actual source language of scraped chapters
+  status      String    @default("pending") // pending|scraping|transcribing|translating|rendering|merging|done|error
+  progress    Int       @default(0) // 0-100
+  stage       String?   // current stage label
+  message     String?   // last log message
+  totalChapters Int     @default(0)
+  doneChapters  Int     @default(0)
+  totalImages   Int     @default(0)
+  doneImages    Int     @default(0)
+  outputDir   String?   // where the final mp4 lives
+  outputVideo String?   // final mp4 file name
+  r2Key       String?   // Cloudflare R2 object key, if uploaded (local file is freed once set)
+  archiveProvider String? // "mega" | null — cloud archive provider
+  archiveFileId   String? // Mega share URL (https://mega.nz/file/...#...)
+  error       String?
+  groqKey     String?   // per-job Groq api key (user-provided, also used for VLM)
+  geminiKey   String?   // per-job Google Gemini API key (for VLM)
+  openRouterKey String? // per-job OpenRouter API key (for VLM)
+  zhipuKey       String? // per-job Zhipu AI API key (for VLM — GLM-4V-Flash)
+  siliconFlowKey String? // per-job SiliconFlow API key (for VLM — Qwen2.5-VL)
+  openaiKey   String?   // per-job OpenAI api key (optional)
+  megaEmail     String? // per-job Mega email (cloud archive)
+  megaPassword  String? // per-job Mega password (cloud archive)
+  r2AccountId   String? // per-job Cloudflare R2 account ID
+  r2AccessKeyId String? // per-job R2 access key ID
+  r2SecretAccessKey String? // per-job R2 secret key
+  r2Bucket      String? // per-job R2 bucket name
+  autoArchive   Boolean  @default(false) // auto-upload to cloud after render
+  voice       String    @default("en-US-AndrewNeural")
+  chapterLimit Int      @default(0) // 0 = all chapters
+  translate   Boolean   @default(false)
+  narrate     Boolean   @default(true) // legacy toggle, kept for back-compat; superseded by narrationStyle
+  narrationStyle String @default("verbatim") // verbatim | cleanup | recap  (recap/cleanup need an LLM: local Ollama or a free Groq/Gemini key)
+  describeVisuals Boolean @default(false)     // caption each panel's visual action with a vision model, folded into the narration
+  visualProvider  String  @default("auto")   // auto | ollama | groq | gemini | openrouter | none
+  motionStyle     String  @default("none")   // none | kenburns  (subtle camera drift; slower render)
+  reviewPanels    Boolean @default(false)    // pause after slicing so the user can drop cover/ad/junk panels before render
+  bgmPath     String?   // path to background music file (relative to data/bgm/)
+  useBgm      Boolean   @default(true) // whether to overlay BGM
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  chapters    Chapter[]
+  logs        JobLog[]
+}
+
+model Chapter {
+  id          String   @id @default(cuid())
+  jobId       String
+  index       Int      // 1-based
+  mangadexId  String   // MangaDex chapter id
+  chapterNum  String?  // e.g. "12", "12.5"
+  title       String?
+  language    String
+  pageCount   Int      @default(0)
+  translated  Boolean  @default(false)
+  transcribed Boolean  @default(false)
+  rendered    Boolean  @default(false)
+  folder      String   // relative path under data/jobs/{jobId}/dataset/
+  status      String   @default("pending") // pending|scraped|transcribed|translated|rendered|error
+  error       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  job         Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
+
+model JobLog {
+  id        String   @id @default(cuid())
+  jobId     String
+  level     String   @default("info") // info|warn|error|success
+  stage     String?
+  message   String
+  createdAt DateTime @default(now())
+
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
+
+model Setting {
+  id    String @id
+  value String
+}
